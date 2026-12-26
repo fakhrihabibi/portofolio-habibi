@@ -411,3 +411,118 @@ test("Phase 12D.3-12D.5: absolute canonical, og:url, sitemap.xml, and robots.txt
   expect(robotsTxt).toContain("Allow: /");
   expect(robotsTxt).toContain(`Sitemap: ${origin}/sitemap.xml`);
 });
+
+test("Phase 13B: experience documentary photos, lightbox keyboard flow, and no-JS fallback", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+  });
+  const page = await ctx.newPage();
+
+  // Homepage: 3 compact thumbnails in experience, 0 in organizations
+  await page.goto("http://127.0.0.1:4321/", { waitUntil: "load" });
+  await expect(page.locator("#experience .exp-media--compact")).toHaveCount(3);
+  await expect(page.locator("#organizations img")).toHaveCount(0);
+
+  // About: 9 full documentary figures (3 professional + 6 organizational)
+  await page.goto("http://127.0.0.1:4321/about", { waitUntil: "load" });
+  await expect(page.locator(".exp-media--full")).toHaveCount(9);
+
+  const firstTrigger = page.locator("a[data-lightbox-src]").first();
+  const fullSrc = await firstTrigger.getAttribute("href");
+  expect(fullSrc).toMatch(/\/_astro\/.*\.webp$/);
+  const imgResp = await page.request.get(`http://127.0.0.1:4321${fullSrc}`);
+  expect(imgResp.status()).toBe(200);
+
+  await firstTrigger.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.locator("#media-lightbox");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(firstTrigger).toBeFocused();
+  await ctx.close();
+
+  // No-JS fallback: links remain present and directly point to WebP assets
+  const noJsCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    javaScriptEnabled: false,
+  });
+  const noJsPage = await noJsCtx.newPage();
+  await noJsPage.goto("http://127.0.0.1:4321/about", { waitUntil: "load" });
+  await expect(noJsPage.locator(".exp-media--full a")).toHaveCount(9);
+  await noJsCtx.close();
+});
+
+test("Phase 13B.8: no-JS mobile nav has zero overlap, JS nav is overlay, and lightbox traps Tab & rejects unsafe URLs", async ({
+  browser,
+}) => {
+  // 1. P2-01: No-JS mobile nav stays in normal flow without overlapping <h1>
+  const noJsCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    javaScriptEnabled: false,
+  });
+  const noJsPage = await noJsCtx.newPage();
+  await noJsPage.goto("http://127.0.0.1:4321/", { waitUntil: "load" });
+  const noJsGeo = await noJsPage.evaluate(() => {
+    const nav = document.getElementById("mobile-nav")!;
+    const h1 = document.querySelector("h1")!;
+    return {
+      position: getComputedStyle(nav).position,
+      navBottom: nav.getBoundingClientRect().bottom,
+      h1Top: h1.getBoundingClientRect().top,
+    };
+  });
+  expect(noJsGeo.position).toBe("static");
+  expect(noJsGeo.navBottom).toBeLessThanOrEqual(noJsGeo.h1Top);
+  await noJsCtx.close();
+
+  // 2. P2-01 + P3-02: JS overlay nav & hardened lightbox Tab/Shift+Tab trap + URL rejection
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await ctx.newPage();
+  await page.goto("http://127.0.0.1:4321/about", { waitUntil: "load" });
+  const mainTopClosed = await page.evaluate(
+    () => document.getElementById("main-content")!.getBoundingClientRect().top,
+  );
+  await page.click("#menu-toggle");
+  const mainTopOpen = await page.evaluate(
+    () => document.getElementById("main-content")!.getBoundingClientRect().top,
+  );
+  expect(mainTopOpen).toBe(mainTopClosed);
+  await page.keyboard.press("Escape");
+
+  const firstTrigger = page.locator("a[data-lightbox-src]").first();
+  await firstTrigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#media-lightbox")).toBeVisible();
+  await page.keyboard.press("Tab");
+  expect(
+    await page.evaluate(
+      () => document.activeElement?.id === "media-lightbox-close",
+    ),
+  ).toBe(true);
+  await page.keyboard.press("Shift+Tab");
+  expect(
+    await page.evaluate(
+      () => document.activeElement?.id === "media-lightbox-close",
+    ),
+  ).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(firstTrigger).toBeFocused();
+
+  // Reject unsafe/external URL in data-lightbox-src
+  await page.evaluate(() => {
+    const a = document.querySelector(
+      "a[data-lightbox-src]",
+    ) as HTMLAnchorElement;
+    a.dataset.lightboxSrc = "https://evil.example/payload.webp";
+    a.removeAttribute("target");
+    a.href = "#blocked-test";
+  });
+  await firstTrigger.click();
+  await expect(page.locator("#media-lightbox")).toBeHidden();
+  await ctx.close();
+});

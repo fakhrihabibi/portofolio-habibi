@@ -128,15 +128,18 @@ html:not(.js-enabled) .menu-toggle {
 }
 
 .nav-mobile {
+  border-top: 1px solid var(--rule);
+  padding-block: var(--space-4);
+}
+
+html.js-enabled .nav-mobile {
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
   z-index: 40;
   background: var(--canvas);
-  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
-  padding-block: var(--space-4);
 }
 
 @media (min-width: 768px) {

@@ -1,0 +1,48 @@
+---
+import { Image } from "astro:assets";
+import type { MediaAssetItem } from "../lib/assets";
+
+export interface ResolvedTimelineMedia extends MediaAssetItem {
+  fullSrc: string;
+}
+
+interface Props {
+  mediaList: ResolvedTimelineMedia[];
+  compact?: boolean;
+}
+
+const { mediaList, compact = false } = Astro.props;
+---
+
+<div class="exp-media-pair">
+  {mediaList.map((media) => (
+    <figure
+      class={
+        compact ? "exp-media exp-media--compact" : "exp-media exp-media--full"
+      }
+    >
+      <a
+        class="exp-media__trigger"
+        href={media.fullSrc}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-lightbox-src={media.fullSrc}
+        data-lightbox-alt={media.alt}
+        data-lightbox-caption={media.caption}
+        aria-label={`Enlarge documentary photo: ${media.caption}`}
+      >
+        <Image
+          src={media.img}
+          alt={media.alt}
+          widths={compact ? [128, 256] : [280, 480]}
+          sizes={compact ? "72px" : "(max-width: 767px) 150px, 176px"}
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      {!compact && (
+        <figcaption class="exp-media__caption">{media.caption}</figcaption>
+      )}
+    </figure>
+  ))}
+</div>

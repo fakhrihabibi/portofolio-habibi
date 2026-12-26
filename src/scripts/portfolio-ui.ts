@@ -1,3 +1,4 @@
+import { initMediaLightbox } from "./lightbox";
 import { initMobileNavigation } from "./navigation";
 import {
   initActiveSectionNav,
@@ -10,6 +11,7 @@ function initPortfolioUI(): void {
   const root = document.documentElement;
   initThemeControl(root);
   initMobileNavigation();
+  initMediaLightbox();
   initActiveSectionNav();
   initChapterRail();
   initScrollReveals();

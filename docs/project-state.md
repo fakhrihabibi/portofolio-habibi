@@ -1,6 +1,6 @@
 # Project State — portofolio-habibi
 
-- **Current Phase:** Phase 12E.1 — Production Performance Remediation & CI Verification (**Completed Locally — Ready for Owner Commit, Push & Production Retest**)
+- **Current Phase:** Phase 13B.8 — Final Remediation (**Completed Locally — All P2/P3 Findings Closed; Ready for Owner Review**)
 - **Completed Phases:**
   - Phase 01–08D.1 — Foundation, Content Architecture, Modern Engineering Editorial Redesign, LinkedIn Sync, & UI/UX Remediation (**`85 / 100`**, Design Freeze active)
   - Phase 09–09.4 — Security Hardening, Audit & Final Acceptance (**Local Security: `READY`**, `0` npm audit vulnerabilities, `7/7` skill hashes, `vercel.json` CSP verified)
@@ -32,6 +32,24 @@
     - **CI Verified:** Resolved full SHA `77e3c5f0e894ab048e44137509aab48aef307191` and confirmed GitHub Actions `run 51939252824` (`CI`, `main`) = **`completed / success`** (no CI modification needed).
     - **Targeted Fixes:** Converted `.nav-mobile` (`src/styles/layout.css`) to an absolute overlay below `<header>` (fixing `0.344` `<main>` layout shift on `/projects/panjir` mobile) and switched below-the-fold `#screens` gallery images (`src/pages/projects/[slug].astro`) to `loading="lazy"`.
     - **Local Verification:** All 10 quality gates (`10/10` E2E, `60/60` matrix, `7/7` skills, `verify:csp`, `0` npm vulns) and local Lighthouse `13.9.1` (`100` Perf/A11y/BP/SEO on all 5 affected routes) passed. Production retest pending owner push & deployment.
+  - Phase 12E.2 — Final Production Re-audit (`9439f5bd214ed961e3502ef475065525eca1954c`, `https://portofolio-habibi23.vercel.app`):
+    - **Lighthouse (`13.9.1`, 30 runs):** Perf **`99–100`**, A11y **`100`**, BP **`100`**, SEO **`100`**, LCP **`257–1,211 ms`** (`sipintar` mobile `4,480 → 1,061 ms`), CLS **`0.0031–0.0330`** (`panjir` mobile `0.3440 → 0.0033`).
+    - **CI, Security & Functional:** GitHub Actions `run 51961788444` = **`success`**; `5/5` CSP/canonical/security headers, `60/60` responsive matrix, `0` broken links, `0` console errors, mobile nav overlay (`mainShiftedOnToggle: false`). Verdict: **`READY`** (see [docs/production-audit.md](production-audit.md)).
+  - Phase 13B — Experience Photo Integration:
+    - Prepared `3` owner-approved documentary photos (`src/assets/experience/interpol-divhubinter.jpg`, `sisjar-security-lab.jpg`, `sisjar-os-lab-2025.jpg`) with EXIF/GPS metadata stripped and the INTERPOL colleague lanyard badge permanently redacted (`#1e2024`).
+    - Integrated typed `EXPERIENCE_MEDIA` in `src/lib/assets.ts` and `GroupedTimeline.astro`: compact `72px` thumbnails on `/` and larger `150–180px` documentary figures with captions on `/about`, leaving `eim-os-lab-assistant`, `diskominfo-depok-intern`, and all organizational experiences text-only.
+    - Added progressive-enhancement `<dialog id="media-lightbox">` (`src/scripts/lightbox.ts`, `BaseLayout.astro`) with `Enter`/`Escape` keyboard support, focus restoration, and direct WebP `<a>` fallback without JS; updated `vercel.json` CSP hash (`sha256-YY7OXlHF+I/br9/eB+VJYWDNOS2R1f+YFFci8Btusag=`).
+    - Created separate external contact sheet for the `6` unpublished organizational photos (`HMSI GENESIS`, `Nihon no Matsuri`, `EIM Training`) pending owner approval.
+    - Verified all 10 quality gates (`11/11` E2E, `60/60` matrix, `7/7` skills, `verify:csp`, `0` npm vulns).
+  - Phase 13B.6 — Organizational Photo Integration:
+    - Prepared `6` owner-approved organizational photos (`src/assets/organizations/hmsi-genesis-1.jpg`, `hmsi-genesis-2.jpg`, `nnm-16-1.jpg`, `nnm-16-2.jpg`, `eim-training-1.jpg`, `eim-training-2.jpg`) with EXIF/GPS/XMP/IPTC stripped; permanently redacted `7` chest name tags + wall QR on `hmsi-genesis-2.jpg` and Pre Test QR + `bit.ly` URL on `eim-training-2.jpg`.
+    - Integrated into Organizational & Leadership Experience on `/about` via `EXPERIENCE_MEDIA` (`src/lib/assets.ts`) and `GroupedTimeline.astro` (`showMedia={true}`), keeping `/` homepage focused on Professional Experience (`0` org photos on `/`).
+    - Verified all `9` public derivatives at full resolution, `11/11` E2E (`60/60` matrix, lightbox + no-JS fallback), `verify:csp`, `7/7` skills, `0` npm vulns, and local Lighthouse.
+  - Phase 13B.8 — Final Remediation:
+    - **P2-01 (Closed):** Added synchronous `<script is:inline>` in `src/layouts/BaseLayout.astro` (`js-enabled`) and scoped overlay positioning to `html.js-enabled .nav-mobile` (`src/styles/layout.css`), keeping no-JS mobile navigation in normal document flow (`position: static`, zero `<h1>` overlap) while preserving zero-shift overlay navigation with JS.
+    - **P3-01 (Closed):** Extracted reusable `src/components/TimelineMediaPair.astro` and removed duplicate media-pair markup from `src/components/GroupedTimeline.astro`.
+    - **P3-02 (Closed):** Hardened `src/scripts/lightbox.ts` with `URL` parsing (`isSafeGeneratedAssetUrl` enforcing same-origin `/_astro/` prefix) and `Tab`/`Shift+Tab` focus trap on `#media-lightbox-close`.
+    - **Validation:** Updated `vercel.json` CSP (`2` exact SHA-256 hashes), added Phase 13B.8 regression tests in `tests/smoke.spec.ts` (`12/12` E2E, `60/60` matrix), `7/7` skills, `0` npm vulns, and Lighthouse `99–100` Perf / `100` A11y / `100` BP / `100` SEO across all 5 routes × mobile & desktop.
 - **Exact Next Action:**
   1. Owner executes manual `git add`, `git commit`, and `git push -u origin main` to `git@github.com:fakhrihabibi/portofolio-habibi.git`.
   2. Owner verifies remote GitHub Actions CI run and the live Vercel deployment built from `fakhrihabibi/portofolio-habibi` at `https://portofolio-habibi23.vercel.app`.

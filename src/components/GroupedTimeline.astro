@@ -1,5 +1,10 @@
 ---
+import { getImage } from "astro:assets";
+import { EXPERIENCE_MEDIA } from "../lib/assets";
 import { formatDateRange, groupByOrganization } from "../lib/portfolio";
+import TimelineMediaPair, {
+  type ResolvedTimelineMedia,
+} from "./TimelineMediaPair.astro";
 
 export interface TimelineEntry {
   id: string;
@@ -17,10 +22,28 @@ export interface TimelineEntry {
 interface Props {
   records: TimelineEntry[];
   compact?: boolean;
+  showMedia?: boolean;
 }
 
-const { records, compact = false } = Astro.props;
+const { records, compact = false, showMedia = false } = Astro.props;
 const groups = groupByOrganization(records);
+
+const resolvedMediaMap = new Map<string, ResolvedTimelineMedia[]>();
+if (showMedia) {
+  for (const record of records) {
+    const assets = EXPERIENCE_MEDIA[record.id];
+    if (!assets || assets.length === 0) continue;
+    const resolvedList: ResolvedTimelineMedia[] = [];
+    for (const asset of assets) {
+      const optimizedFull = await getImage({ src: asset.img, format: "webp" });
+      resolvedList.push({
+        ...asset,
+        fullSrc: optimizedFull.src,
+      });
+    }
+    resolvedMediaMap.set(record.id, resolvedList);
+  }
+}
 
 function formatMetaLine(pos: TimelineEntry): string | null {
   const parts = [pos.location, pos.workMode, pos.employmentType].filter(
@@ -39,6 +62,7 @@ function formatMetaLine(pos: TimelineEntry): string | null {
       const visibleBullets = compact
         ? item.responsibilities.slice(0, 1)
         : item.responsibilities;
+      const mediaList = showMedia ? resolvedMediaMap.get(item.id) : undefined;
       return (
         <article class="exp-row">
           <div class="exp-row__date">
@@ -47,22 +71,33 @@ function formatMetaLine(pos: TimelineEntry): string | null {
             </span>
             {metaLine && <span class="exp-row__submeta">{metaLine}</span>}
           </div>
-          <div class="exp-row__body">
-            <h3 class="exp-row__role">
-              {item.role}{" "}
-              <span class="exp-row__org">— {item.organization}</span>
-            </h3>
-            {visibleBullets.length > 0 && (
-              <ul class="exp-row__desc">
-                {visibleBullets.map((line) => (
-                  <li>{line}</li>
-                ))}
-              </ul>
-            )}
-            {item.technicalCompetencies.length > 0 && (
-              <p class="mono exp-row__tech">
-                {item.technicalCompetencies.join(" · ")}
-              </p>
+          <div
+            class={
+              mediaList
+                ? "exp-row__body exp-row__body--with-media"
+                : "exp-row__body"
+            }
+          >
+            <div class="exp-row__text">
+              <h3 class="exp-row__role">
+                {item.role}{" "}
+                <span class="exp-row__org">— {item.organization}</span>
+              </h3>
+              {visibleBullets.length > 0 && (
+                <ul class="exp-row__desc">
+                  {visibleBullets.map((line) => (
+                    <li>{line}</li>
+                  ))}
+                </ul>
+              )}
+              {item.technicalCompetencies.length > 0 && (
+                <p class="mono exp-row__tech">
+                  {item.technicalCompetencies.join(" · ")}
+                </p>
+              )}
+            </div>
+            {mediaList && (
+              <TimelineMediaPair mediaList={mediaList} compact={compact} />
             )}
           </div>
         </article>
@@ -91,6 +126,9 @@ function formatMetaLine(pos: TimelineEntry): string | null {
               const visibleBullets = compact
                 ? pos.responsibilities.slice(0, 1)
                 : pos.responsibilities;
+              const posMedia = showMedia
+                ? resolvedMediaMap.get(pos.id)
+                : undefined;
               return (
                 <div class="exp-group__pos">
                   <div class="exp-group__pos-head">
@@ -100,18 +138,34 @@ function formatMetaLine(pos: TimelineEntry): string | null {
                       {posMeta ? ` · ${posMeta}` : ""}
                     </span>
                   </div>
-                  {visibleBullets.length > 0 && (
-                    <ul class="exp-row__desc">
-                      {visibleBullets.map((line) => (
-                        <li>{line}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {!compact && pos.technicalCompetencies.length > 0 && (
-                    <p class="mono exp-row__tech">
-                      {pos.technicalCompetencies.join(" · ")}
-                    </p>
-                  )}
+                  <div
+                    class={
+                      posMedia
+                        ? "exp-row__body exp-row__body--with-media"
+                        : "exp-row__body"
+                    }
+                  >
+                    <div class="exp-row__text">
+                      {visibleBullets.length > 0 && (
+                        <ul class="exp-row__desc">
+                          {visibleBullets.map((line) => (
+                            <li>{line}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {!compact && pos.technicalCompetencies.length > 0 && (
+                        <p class="mono exp-row__tech">
+                          {pos.technicalCompetencies.join(" · ")}
+                        </p>
+                      )}
+                    </div>
+                    {posMedia && (
+                      <TimelineMediaPair
+                        mediaList={posMedia}
+                        compact={compact}
+                      />
+                    )}
+                  </div>
                 </div>
               );
             })}

@@ -49,6 +49,9 @@ const isPreviewDeployment = import.meta.env.VERCEL_ENV === "preview";
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <title>{title}</title>
+    <script is:inline>
+      document.documentElement.classList.add("js-enabled");
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">
@@ -58,6 +61,26 @@ const isPreviewDeployment = import.meta.env.VERCEL_ENV === "preview";
     <main id="main-content">
       <slot />
     </main>
+    <dialog
+      id="media-lightbox"
+      class="media-lightbox"
+      aria-labelledby="media-lightbox-caption"
+    >
+      <div class="media-lightbox__inner">
+        <div class="media-lightbox__head">
+          <p id="media-lightbox-caption" class="media-lightbox__caption"></p>
+          <button
+            type="button"
+            id="media-lightbox-close"
+            class="btn-secondary media-lightbox__close"
+            aria-label="Close enlarged photo"
+          >
+            Close
+          </button>
+        </div>
+        <div id="media-lightbox-stage" class="media-lightbox__stage"></div>
+      </div>
+    </dialog>
     <SiteFooter githubUrl={githubUrl} linkedinUrl={linkedinUrl} />
     <script src="../scripts/portfolio-ui.ts"></script>
   </body>

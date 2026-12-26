@@ -714,3 +714,128 @@ html[data-theme="dark"] .media-frame--screen img {
   align-items: center;
   gap: var(--space-4);
 }
+
+/* Documentary Experience Media & Lightbox */
+.exp-row__body--with-media {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .exp-row__body--with-media {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-5);
+  }
+}
+
+.exp-row__text {
+  min-width: 0;
+}
+
+.exp-media-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.exp-media {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.exp-media--compact {
+  width: 72px;
+}
+
+.exp-media--full {
+  width: 148px;
+}
+
+@media (min-width: 768px) {
+  .exp-media--full {
+    width: 168px;
+  }
+}
+
+.exp-media__trigger {
+  display: block;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.exp-media__trigger:hover,
+.exp-media__trigger:focus-visible {
+  border-color: var(--accent);
+}
+
+.exp-media__trigger img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.exp-media__caption {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.media-lightbox {
+  max-width: min(92vw, 720px);
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.media-lightbox::backdrop {
+  background: rgba(16, 17, 18, 0.76);
+}
+
+.media-lightbox__inner {
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.media-lightbox__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.media-lightbox__caption {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.media-lightbox__close {
+  min-height: 44px;
+  min-width: 44px;
+  flex-shrink: 0;
+}
+
+.media-lightbox__img {
+  display: block;
+  max-width: 100%;
+  max-height: 74vh;
+  width: auto;
+  height: auto;
+  margin-inline: auto;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+}

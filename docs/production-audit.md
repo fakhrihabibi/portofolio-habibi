@@ -1,10 +1,10 @@
-# Final Production Audit Report — Phase 12E
+# Final Production Audit Report — Phase 12E & Phase 12E.2
 
-- **Date:** 2026-12-26
+- **Date:** 2026-12-26 (Re-audited Phase 12E.2)
 - **Production URL:** `https://portofolio-habibi23.vercel.app`
 - **Repository / Branch:** `fakhrihabibi/portofolio-habibi` (`main`)
-- **Verified Deployment:** Commit `77e3c5f`, Vercel Deployment `READY`, Node.js `22.x` applied, `0` runtime error/warning logs in latest 30-minute query (owner/ChatGPT verified).
-- **Final Verdict:** **`READY WITH CONDITIONS`** *(Security, Accessibility, Best Practices, SEO, and 60/60 functional/responsive checks pass; 5/10 Lighthouse Performance runs showed remote LCP/CLS variance below the `95+` target, and GitHub Actions API returned `0` runs for `77e3c5f`).*
+- **Verified Deployment (Phase 12E.2):** Commit `9439f5bd214ed961e3502ef475065525eca1954c`, Vercel Deployment `READY`, Node.js `22.x` applied, `0` runtime error/warning logs in latest 30-minute query.
+- **Final Verdict:** **`READY`** *(All technical acceptance targets met: Performance `99–100`, Accessibility `100`, Best Practices `100`, SEO `100`, LCP `257–1,211 ms`, CLS `0.0031–0.0330`, `0` CSP violations, `0` broken links, `60/60` responsive matrix, and GitHub Actions CI `success`.)*
 
 ---
 
@@ -63,4 +63,29 @@
   3. **Desktop Document/Font Latency (`/projects`, `/`, `/about`):** Traces showed remote `Document` (`1,473 ms` on `/projects`, `4,013 ms` on `/about` run1) and WOFF2 font requests (`7.8–8.3 s` on `/about` run3 & `/` run3) dominating total load time on the remote fetch path.
   - **Local Re-verification (`lighthouse@13.9.1`, after fixes):** All 5 affected route/profile combinations scored **`100` Perf / `100` A11y / `100` BP / `100` SEO**, `CLS 0.0013–0.0349`, `LCP 254–1,732 ms`. Production retest on Vercel remains pending owner commit, push, and deployment.
 - **P2 (Resolved in 12E.1):** GitHub Actions CI for `77e3c5f` verified `success` (`run 51939252824`).
-- **P3 (Remaining Manual Tasks):** Live screen-reader testing (Narrator/NVDA/VoiceOver) and synchronizing `public/resume/Fakhri_Muhammad_Habibi_Resume.pdf` with updated LinkedIn roles.
+- **P3 (Remaining Residual Limitations):**
+  - **No-JS Mobile Nav Visual Overlap:** With `javaScriptEnabled: false` at `390px`, `.nav-mobile` (`position: absolute`, opaque `--canvas` background) remains visible and usable, though it overlays the top of `<h1>` (`navBottom: 390 > h1Top: 179`).
+  - **Owner Manual Tasks:** Live screen-reader walkthrough (Narrator/NVDA/VoiceOver) and synchronizing `public/resume/Fakhri_Muhammad_Habibi_Resume.pdf` with updated LinkedIn roles.
+  - **Lab vs. Field:** Lighthouse scores are simulated lab measurements; real-user CrUX Core Web Vitals require live traffic.
+
+---
+
+## 5. Phase 12E.2 Production Re-audit (`9439f5bd214ed961e3502ef475065525eca1954c`)
+
+- **GitHub Actions CI:** `run 51961788444` (`CI`, `main`, `head_sha: 9439f5bd214ed961e3502ef475065525eca1954c`) = **`completed / success`**.
+- **Security, Links & Matrix:** HTTP `308` → HTTPS, `5/5` CSP hash match, `5/5` canonical & `og:url` match, `/sitemap.xml` (`200`, `5` URLs), `/robots.txt` (`200`), `404` verified, `6/6` internal links valid, `0` console errors, `60/60` responsive matrix passed.
+- **Mobile Nav Overlay (JS enabled, `390px` on `/projects/panjir`):** `mainTopClosed: 84`, `mainTopOpen: 84` (`mainShiftedOnToggle: false`), `position: absolute`, `Escape` restores focus to `#menu-toggle`.
+- **Lighthouse (`13.9.1`, `30` runs — median of 3 runs/combo):**
+
+| Route | Profile | Perf (`>=95`) | A11y (`100`) | BP (`100`) | SEO (`100`) | LCP (`<=2.5s`) | CLS (`<=0.1`) | TBT | Doc (`ms`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `/` | Mobile | **100** | **100** | **100** | **100** | `1,080 ms` | `0.0324` | `52 ms` | `87` |
+| `/` | Desktop | **100** | **100** | **100** | **100** | `311 ms` | `0.0276` | `0 ms` | `82` |
+| `/about` | Mobile | **100** | **100** | **100** | **100** | `949 ms` | `0.0128` | `0 ms` | `82` |
+| `/about` | Desktop | **100** | **100** | **100** | **100** | `257 ms` | `0.0330` | `0 ms` | `81` |
+| `/projects` | Mobile | **100** | **100** | **100** | **100** | `1,063 ms` | `0.0031` | `81 ms` | `87` |
+| `/projects` | Desktop | **100** | **100** | **100** | **100** | `304 ms` | `0.0281` | `0 ms` | `81` |
+| `/projects/sipintar` | Mobile | **99** | **100** | **100** | **100** | `1,061 ms` | `0.0034` | `103 ms` | `87` |
+| `/projects/sipintar` | Desktop | **100** | **100** | **100** | **100** | `306 ms` | `0.0128` | `0 ms` | `83` |
+| `/projects/panjir` | Mobile | **100** | **100** | **100** | **100** | `1,211 ms` | `0.0033` | `69 ms` | `78` |
+| `/projects/panjir` | Desktop | **100** | **100** | **100** | **100** | `324 ms` | `0.0128` | `0 ms` | `85` |
