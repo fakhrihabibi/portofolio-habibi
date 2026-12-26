@@ -51,6 +51,11 @@ const isPreviewDeployment = import.meta.env.VERCEL_ENV === "preview";
     <title>{title}</title>
     <script is:inline>
       document.documentElement.classList.add("js-enabled");
+      document.addEventListener("DOMContentLoaded", () => {
+        if (document.documentElement.dataset.navReady !== "true") {
+          document.documentElement.classList.remove("js-enabled");
+        }
+      });
     </script>
   </head>
   <body>

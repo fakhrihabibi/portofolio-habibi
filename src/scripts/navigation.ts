@@ -5,6 +5,7 @@ export function initMobileNavigation(): void {
 
   mobileNav.hidden = true;
   menuBtn.setAttribute("aria-expanded", "false");
+  document.documentElement.dataset.navReady = "true";
 
   menuBtn.addEventListener("click", () => {
     const open = menuBtn.getAttribute("aria-expanded") === "true";

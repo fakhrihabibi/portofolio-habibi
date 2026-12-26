@@ -89,3 +89,11 @@
 | `/projects/sipintar` | Desktop | **100** | **100** | **100** | **100** | `306 ms` | `0.0128` | `0 ms` | `83` |
 | `/projects/panjir` | Mobile | **100** | **100** | **100** | **100** | `1,211 ms` | `0.0033` | `69 ms` | `78` |
 | `/projects/panjir` | Desktop | **100** | **100** | **100** | **100** | `324 ms` | `0.0128` | `0 ms` | `85` |
+
+---
+
+## 6. Phase 13B.11 Production Verification (`ae7f09a2e096c9c88528605f8f8f2268a973d98a`)
+
+- **GitHub Actions CI:** `run 51971440766` (`CI`, `main`, `ae7f09a2e096c9c88528605f8f8f2268a973d98a`) = **`completed / success`**.
+- **Live Verification:** `5/5` HTTP `200`, HTTP `308` → HTTPS, HSTS, `2` CSP SHA-256 hashes matched, `5/5` canonical & `og:url`, `sitemap.xml` (`5` URLs), `robots.txt`, `404` verified, `3` homepage thumbnails (`0` org images on `/`), `9` About photos, lightbox `Enter`/`Tab`/`Escape` + focus restore, no-JS static nav (`overlapsH1: false`), reduced motion, `0` console errors, `0` external requests.
+- **Lighthouse (`13.9.1`, `30` runs):** Perf **`99–100`**, A11y **`100`**, BP **`100`**, SEO **`100`**, LCP **`283–1,211 ms`**, CLS **`0.0007–0.0467`** (see [performance-assessment.md](performance-assessment.md)).

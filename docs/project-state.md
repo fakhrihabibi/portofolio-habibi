@@ -1,6 +1,6 @@
 # Project State — portofolio-habibi
 
-- **Current Phase:** Phase 13B.8 — Final Remediation (**Completed Locally — All P2/P3 Findings Closed; Ready for Owner Review**)
+- **Current Phase:** Phase 14J — Extended Security Assessment & Final Release (**Completed — Verdict: `READY`; Pending Owner Push & Live Retest**)
 - **Completed Phases:**
   - Phase 01–08D.1 — Foundation, Content Architecture, Modern Engineering Editorial Redesign, LinkedIn Sync, & UI/UX Remediation (**`85 / 100`**, Design Freeze active)
   - Phase 09–09.4 — Security Hardening, Audit & Final Acceptance (**Local Security: `READY`**, `0` npm audit vulnerabilities, `7/7` skill hashes, `vercel.json` CSP verified)
@@ -50,6 +50,15 @@
     - **P3-01 (Closed):** Extracted reusable `src/components/TimelineMediaPair.astro` and removed duplicate media-pair markup from `src/components/GroupedTimeline.astro`.
     - **P3-02 (Closed):** Hardened `src/scripts/lightbox.ts` with `URL` parsing (`isSafeGeneratedAssetUrl` enforcing same-origin `/_astro/` prefix) and `Tab`/`Shift+Tab` focus trap on `#media-lightbox-close`.
     - **Validation:** Updated `vercel.json` CSP (`2` exact SHA-256 hashes), added Phase 13B.8 regression tests in `tests/smoke.spec.ts` (`12/12` E2E, `60/60` matrix), `7/7` skills, `0` npm vulns, and Lighthouse `99–100` Perf / `100` A11y / `100` BP / `100` SEO across all 5 routes × mobile & desktop.
+  - Phases 13B.11–14I — Master Finalization & Security Assessment:
+    - **13B.11 (Prod `ae7f09a`):** Verified live `5/5` routes, HSTS/CSP (`2` hashes), CI `run 51971440766` (`success`), `3` home thumbnails + `9` About photos, lightbox & no-JS nav, and `30`-run prod Lighthouse (`99–100` Perf, `100` A11y/BP/SEO, LCP `283–1,211 ms`, CLS `0.0007–0.0467`).
+    - **13C–13E:** Verified canonical CV/LinkedIn sync, prepared sanitized ATS resume draft outside repo, audited SEO & GSC steps, and documented Vercel Analytics/Speed Insights trade-offs (kept disabled by default to preserve strict `'self'` CSP).
+    - **14A–14F:** Completed Threat Model (`docs/threat-model.md`), SAST & Git history secret scan (`0` hits), isolated localhost DAST (`404` traversal, `0` reflected XSS, `0` unsafe `target="_blank"`), localhost load benchmark (`591.7 req/s`, `0%` error), and QA matrix.
+    - **14G–14I:** Closed P2 main-JS-init-failure mobile nav fallback (`BaseLayout.astro` `DOMContentLoaded` `navReady` guard + `navigation.ts` + regression test + updated `vercel.json` CSP hashes); `12/12` E2E, `verify:csp`, `verify:skills` (`7/7`), `0` npm vulns passed. Published `docs/threat-model.md`, `docs/security-assessment.md`, `docs/performance-assessment.md`, `docs/quality-assessment.md`, and `docs/release-checklist.md`. *(Phase 14H review performed in-session; separate-session review noted as handoff limitation.)*
+  - Phase 14J — Extended Security Assessment & Final Release:
+    - Installed & SHA-256 verified outside repo (`<external-tools>`): **Gitleaks `v8.30.1`** (`0` leaks in Git history & active repo; `29` false positives in `.gitignore`d `.skill-audit-tmp/`), **OSV-Scanner `v2.8.1`** (`528` packages, `0` vulns), **ExifTool `v13.71`** (`81` assets + PDF, `0` EXIF/GPS/XMP/IPTC leaks), **Grafana k6 `v2.4.0`** (`21,024` localhost reqs across 6 scenarios, `350.3 req/s`, `0%` err, `p50: 1.07 ms`, `p95: 3.00 ms`, `max: 57.09 ms`).
+    - Blocked on current host (documented as limitations): **OWASP ZAP `v2.17.1`** (requires Java 17+; host has Java `1.8.0_51`) and **Semgrep** (no native Windows support without modifying WSL/Docker).
+    - Generated sanitized ATS candidate PDF outside `public/resume/` (`58,048 B`, pending owner approval before replacing published resume).
 - **Exact Next Action:**
   1. Owner executes manual `git add`, `git commit`, and `git push -u origin main` to `git@github.com:fakhrihabibi/portofolio-habibi.git`.
   2. Owner verifies remote GitHub Actions CI run and the live Vercel deployment built from `fakhrihabibi/portofolio-habibi` at `https://portofolio-habibi23.vercel.app`.

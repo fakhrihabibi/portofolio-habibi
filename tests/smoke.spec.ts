@@ -525,4 +525,32 @@ test("Phase 13B.8: no-JS mobile nav has zero overlap, JS nav is overlay, and lig
   await firstTrigger.click();
   await expect(page.locator("#media-lightbox")).toBeHidden();
   await ctx.close();
+
+  // 3. Phase 14G: Main JS init failure automatically reverts mobile nav to non-overlapping static flow
+  const failCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const failPage = await failCtx.newPage();
+  await failPage.addInitScript(() => {
+    Object.defineProperty(document, "getElementById", {
+      value: () => {
+        throw new Error("Simulated main JS init failure");
+      },
+    });
+  });
+  await failPage.goto("http://127.0.0.1:4321/", { waitUntil: "load" });
+  const failGeo = await failPage.evaluate(() => {
+    const nav = document.querySelector("#mobile-nav")!;
+    const h1 = document.querySelector("h1")!;
+    return {
+      hasJsClass: document.documentElement.classList.contains("js-enabled"),
+      position: getComputedStyle(nav).position,
+      navBottom: nav.getBoundingClientRect().bottom,
+      h1Top: h1.getBoundingClientRect().top,
+    };
+  });
+  expect(failGeo.hasJsClass).toBe(false);
+  expect(failGeo.position).toBe("static");
+  expect(failGeo.navBottom).toBeLessThanOrEqual(failGeo.h1Top);
+  await failCtx.close();
 });
