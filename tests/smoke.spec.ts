@@ -358,3 +358,56 @@ test("Phase 11B: theme storage migration (proto-theme -> portfolio-theme) and cr
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await ctx.close();
 });
+
+test("Phase 12D.3-12D.5: absolute canonical, og:url, sitemap.xml, and robots.txt", async ({
+  request,
+  page,
+}) => {
+  const origin = "https://portofolio-habibi23.vercel.app";
+  const expectedRoutes = [
+    "/",
+    "/about",
+    "/projects",
+    "/projects/sipintar",
+    "/projects/panjir",
+  ];
+
+  const titles = new Set<string>();
+  for (const route of expectedRoutes) {
+    await page.goto(`http://127.0.0.1:4321${route}`, { waitUntil: "load" });
+    const title = await page.title();
+    expect(title.length).toBeGreaterThan(10);
+    titles.add(title);
+
+    const expectedCanonical = `${origin}${route}`;
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      expectedCanonical,
+    );
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      "content",
+      expectedCanonical,
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /.+/,
+    );
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  }
+  expect(titles.size).toBe(5);
+
+  const sitemapRes = await request.get("http://127.0.0.1:4321/sitemap.xml");
+  expect(sitemapRes.status()).toBe(200);
+  const sitemapXml = await sitemapRes.text();
+  expect(sitemapXml).toContain("<urlset");
+  const locs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (m) => m[1],
+  );
+  expect(locs).toEqual(expectedRoutes.map((route) => `${origin}${route}`));
+
+  const robotsRes = await request.get("http://127.0.0.1:4321/robots.txt");
+  expect(robotsRes.status()).toBe(200);
+  const robotsTxt = await robotsRes.text();
+  expect(robotsTxt).toContain("Allow: /");
+  expect(robotsTxt).toContain(`Sitemap: ${origin}/sitemap.xml`);
+});

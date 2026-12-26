@@ -1,6 +1,6 @@
 # Project State — portofolio-habibi
 
-- **Current Phase:** Phase 12C.2 — CI SHA Correction (**Completed — Ready for Owner Commit & Push**)
+- **Current Phase:** Phase 12D.3–12D.5 — Final Production SEO Configuration (**Completed — Ready for Owner Commit, Push & Live Verification**)
 - **Completed Phases:**
   - Phase 01–08D.1 — Foundation, Content Architecture, Modern Engineering Editorial Redesign, LinkedIn Sync, & UI/UX Remediation (**`85 / 100`**, Design Freeze active)
   - Phase 09–09.4 — Security Hardening, Audit & Final Acceptance (**Local Security: `READY`**, `0` npm audit vulnerabilities, `7/7` skill hashes, `vercel.json` CSP verified)
@@ -11,17 +11,15 @@
     - Archived `3` `draft` certification records externally (`SHA-256` verified); `src/data/certifications.json` now contains only `4` `published` records.
     - Deleted `scratch/ci-repro/`, `scratch/ci-repro-11b/`, `scratch/override-exp/` (`906,145,825 B` / `~864.17 MB` reclaimed); preserved `scratch/backups/`.
     - Sanitized absolute local paths across `docs/*.md`.
-    - Installed isolated `lighthouse@13.9.1` (`Apache-2.0`, `0` vulns, `0` install scripts) and ran `30` formal audits across all `5` routes × mobile/desktop (`99–100` Perf, `100` A11y, `100` BP, `92` SEO pending `Astro.site`); see [docs/lighthouse-audit.md](lighthouse-audit.md) and [docs/pre-deployment-validation.md](pre-deployment-validation.md).
-  - Phase 12C.1 — GitHub Actions CI Remediation:
-    - **Root Cause:** `.github/workflows/ci.yml` pinned an invalid commit SHA for `actions/setup-node` (`1d0ff469b7ec7b3cb9d36a3fcc984b71a4175325`), causing GitHub Actions `Set up job` to fail (`Unable to resolve action`).
-    - **Upstream Verification (`git ls-remote --tags`):** Confirmed `actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683` (`v4.2.2`) is valid, and replaced `actions/setup-node` with verified `1d0ff469b7ec7b3cb9d36a3fde0c81c44821de2a` (`refs/tags/v4.2.0` on `https://github.com/actions/setup-node.git`).
-    - **Preserved Controls:** Full SHA pinning, `permissions: contents: read`, `node-version: "22"` (compatible with `engines.node >=22.23.4`), and `npm ci`. Local quality gates re-verified after edit.
-  - Phase 12C.2 — CI SHA Correction:
-    - Updated `actions/setup-node` in `.github/workflows/ci.yml` to exact owner-specified commit SHA `1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a` (`# v4.2.0`).
-- **Verdicts (Phase 12B):**
-  - **Local Release Candidate:** `READY`
-  - **Public GitHub Publication:** `READY`
-  - **Production Deployment:** `READY WITH CONDITIONS` (pending domain confirmation, `Astro.site` + `sitemap.xml`, `Resume.pdf` sync, live HTTPS/HSTS, manual screen-reader check)
+    - Installed isolated `lighthouse@13.9.1` (`Apache-2.0`, `0` vulns, `0` install scripts) and ran `30` formal audits across all `5` routes × mobile/desktop (`99–100` Perf, `100` A11y, `100` BP, `92` SEO prior to `Astro.site` configuration).
+  - Phase 12C.1–12C.2 — GitHub Actions CI Remediation & Correction:
+    - **Root Cause:** `.github/workflows/ci.yml` initially pinned an invalid commit SHA for `actions/setup-node` (`1d0ff469b7ec7b3cb9d36a3fcc984b71a4175325`).
+    - **Historical Note (Corrected):** Phase 12C.1 recorded an inaccurate intermediate `setup-node` SHA (`1d0ff469b7ec7b3cb9d36a3fde0c81c44821de2a`); Phase 12C.2 corrected `actions/setup-node` to the verified commit SHA `1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a` (`# v4.2.0`), while preserving `actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683` (`v4.2.2`), `permissions: contents: read`, and `npm ci`.
+  - Phase 12D.3–12D.5 — Final Production SEO Configuration:
+    - Configured `site: "https://portofolio-habibi23.vercel.app"` in `astro.config.mjs`.
+    - Updated `src/layouts/BaseLayout.astro` with `<meta property="og:url" content={canonicalUrl} />` and preview-only `<meta name="robots" content="noindex, nofollow" />` (`process.env.VERCEL_ENV === "preview"`, complementing Vercel's native `X-Robots-Tag: noindex` on preview URLs).
+    - Implemented native static `src/pages/sitemap.xml.ts` using `getPublishedProjects()` (exact 5 published URLs, XML-escaped, zero new dependencies) and updated `public/robots.txt` with `Sitemap: https://portofolio-habibi23.vercel.app/sitemap.xml`.
+    - Added SEO regression test in `tests/smoke.spec.ts` (`10/10` E2E tests) and re-ran local Lighthouse SEO verification across all 5 routes × mobile/desktop.
 - **Exact Next Action:**
   1. Owner executes manual `git add`, `git commit`, and `git push -u origin main` to `git@github.com:fakhrihabibi/portofolio-habibi.git`.
-  2. Owner creates Vercel project, confirms `portofolio-habibi.vercel.app`, and authorizes Phase 12C `Astro.site` + `sitemap.xml` finalization and deployment.
+  2. Owner verifies remote GitHub Actions CI run and the live Vercel deployment built from `fakhrihabibi/portofolio-habibi` at `https://portofolio-habibi23.vercel.app`.
