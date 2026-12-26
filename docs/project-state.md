@@ -1,6 +1,6 @@
 # Project State — portofolio-habibi
 
-- **Current Phase:** Phase 12B — Final Pre-Deployment Validation (**Completed — Ready for Phase 12C Owner Publication**)
+- **Current Phase:** Phase 12C.1 — GitHub Actions CI Remediation (**Completed — Ready for Owner Commit & Push**)
 - **Completed Phases:**
   - Phase 01–08D.1 — Foundation, Content Architecture, Modern Engineering Editorial Redesign, LinkedIn Sync, & UI/UX Remediation (**`85 / 100`**, Design Freeze active)
   - Phase 09–09.4 — Security Hardening, Audit & Final Acceptance (**Local Security: `READY`**, `0` npm audit vulnerabilities, `7/7` skill hashes, `vercel.json` CSP verified)
@@ -12,6 +12,10 @@
     - Deleted `scratch/ci-repro/`, `scratch/ci-repro-11b/`, `scratch/override-exp/` (`906,145,825 B` / `~864.17 MB` reclaimed); preserved `scratch/backups/`.
     - Sanitized absolute local paths across `docs/*.md`.
     - Installed isolated `lighthouse@13.9.1` (`Apache-2.0`, `0` vulns, `0` install scripts) and ran `30` formal audits across all `5` routes × mobile/desktop (`99–100` Perf, `100` A11y, `100` BP, `92` SEO pending `Astro.site`); see [docs/lighthouse-audit.md](lighthouse-audit.md) and [docs/pre-deployment-validation.md](pre-deployment-validation.md).
+  - Phase 12C.1 — GitHub Actions CI Remediation:
+    - **Root Cause:** `.github/workflows/ci.yml` pinned an invalid commit SHA for `actions/setup-node` (`1d0ff469b7ec7b3cb9d36a3fcc984b71a4175325`), causing GitHub Actions `Set up job` to fail (`Unable to resolve action`).
+    - **Upstream Verification (`git ls-remote --tags`):** Confirmed `actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683` (`v4.2.2`) is valid, and replaced `actions/setup-node` with verified `1d0ff469b7ec7b3cb9d36a3fde0c81c44821de2a` (`refs/tags/v4.2.0` on `https://github.com/actions/setup-node.git`).
+    - **Preserved Controls:** Full SHA pinning, `permissions: contents: read`, `node-version: "22"` (compatible with `engines.node >=22.23.4`), and `npm ci`. Local quality gates re-verified after edit.
 - **Verdicts (Phase 12B):**
   - **Local Release Candidate:** `READY`
   - **Public GitHub Publication:** `READY`
