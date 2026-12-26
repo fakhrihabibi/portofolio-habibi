@@ -1,0 +1,83 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { PROJECT_MEDIA } from "../lib/assets";
+
+interface Props {
+  projects: CollectionEntry<"projects">[];
+  headingTag?: "h2" | "h3";
+  eagerFirst?: boolean;
+}
+
+const { projects, headingTag = "h3", eagerFirst = false } = Astro.props;
+const HeadingTag = headingTag;
+---
+
+<div class="showcase-list">
+  {projects.length > 0 ? (
+    projects.map((project, idx) => {
+      const cover = PROJECT_MEDIA[project.data.slug]?.cover;
+      const isReverse = idx % 2 === 1;
+      const isEager = eagerFirst && idx === 0;
+      return (
+        <article
+          class={`showcase-item${isReverse ? " showcase-item--reverse" : ""}`}
+        >
+          {cover && (
+            <div class="showcase-item__media">
+              <figure class="media-frame media-frame--screen">
+                <Image
+                  src={cover.img}
+                  alt={cover.alt}
+                  widths={[640, 960, 1280]}
+                  sizes="(max-width: 1023px) 92vw, 56vw"
+                  loading={isEager ? "eager" : "lazy"}
+                  fetchpriority={isEager ? "high" : undefined}
+                />
+                <figcaption>{cover.caption}</figcaption>
+              </figure>
+            </div>
+          )}
+
+          <div class="showcase-item__copy">
+            <div class="mono showcase-meta">
+              <span class="showcase-num">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <span>
+                {project.data.projectType} · {project.data.projectStatus}
+              </span>
+            </div>
+            <HeadingTag class="showcase-title">{project.data.title}</HeadingTag>
+            <p class="showcase-summary">{project.data.summary}</p>
+            <p class="showcase-stack">
+              <strong>Role:</strong> {project.data.personalRole}
+              <br />
+              <strong>Stack:</strong> {project.data.techStack.join(", ")}
+            </p>
+            <div class="cta-row">
+              <a class="cta-link" href={`/projects/${project.data.slug}`}>
+                Read {project.data.title} Case Study
+              </a>
+              {project.data.links?.demo && (
+                <a
+                  class="cta-link"
+                  href={project.data.links.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View Live Project
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      );
+    })
+  ) : (
+    <div class="bg-record">
+      <strong>Projects</strong>
+      <span class="bg-meta">No published projects available.</span>
+    </div>
+  )}
+</div>

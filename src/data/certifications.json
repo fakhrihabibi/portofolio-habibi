@@ -1,0 +1,41 @@
+﻿[
+  {
+    "id": "sap-scm500",
+    "name": "SAP SCM500",
+    "issuer": "SAP",
+    "credentialType": "training-certificate",
+    "issueDate": "2024",
+    "competencies": ["Supply Chain Management", "SAP"],
+    "publicationStatus": "published"
+  },
+  {
+    "id": "bnsp-junior-network-engineer",
+    "name": "Junior Network Engineer",
+    "issuer": "BNSP",
+    "credentialType": "professional-certification",
+    "issueDate": "2023",
+    "competencies": ["Network Engineering"],
+    "notes": "Provisional expiry 2026-04 pending certificate verification.",
+    "publicationStatus": "published"
+  },
+  {
+    "id": "mikrotik-mtcna",
+    "name": "MikroTik Certified Network Associate (MTCNA)",
+    "issuer": "MikroTik",
+    "trainingProvider": "ID-Networkers",
+    "credentialType": "professional-certification",
+    "issueDate": "2023",
+    "competencies": ["MikroTik", "Routing \u0026 Switching"],
+    "notes": "CV lists 2023 via ID-Networkers; provisional LinkedIn note lists 2022-08 to 2025-08 pending certificate verification.",
+    "publicationStatus": "published"
+  },
+  {
+    "id": "sap01-fundamentals",
+    "name": "SAP01 Fundamentals",
+    "issuer": "SAP",
+    "credentialType": "training-certificate",
+    "issueDate": "2023",
+    "competencies": ["SAP GUI", "Enterprise Systems"],
+    "publicationStatus": "published"
+  }
+]

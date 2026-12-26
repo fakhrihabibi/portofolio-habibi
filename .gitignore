@@ -1,0 +1,38 @@
+# NOTE: .gitignore is NOT a security boundary and does not prevent an agent
+# or local process from accessing ignored files. Never store production secrets
+# or sensitive personal data inside the workspace.
+
+# Dependencies
+node_modules/
+
+# Astro build & cache artifacts
+dist/
+.astro/
+
+# Hosting & deployment artifacts
+.vercel/
+
+# Environment secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+*.local
+
+# Playwright generated reports & artifacts
+playwright-report/
+test-results/
+blob-report/
+
+# Local IDE & OS artifacts
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Private source documents
+private/
+*.private.*
+
+# Temporary skill audit staging & temp files
+.skill-audit-tmp/
+*.tmp

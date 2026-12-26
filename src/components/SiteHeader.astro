@@ -1,0 +1,111 @@
+---
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navItems = [
+  {
+    label: "Experience",
+    href: "/#experience",
+    sectionId: "experience",
+    matchPrefix: null,
+  },
+  {
+    label: "Projects",
+    href: currentPath === "/" ? "/#work" : "/projects",
+    sectionId: "work",
+    matchPrefix: "/projects",
+  },
+  {
+    label: "Credentials",
+    href: "/#certifications",
+    sectionId: "certifications",
+    matchPrefix: null,
+  },
+  {
+    label: "About",
+    href: "/about",
+    sectionId: null,
+    matchPrefix: "/about",
+  },
+];
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="Fakhri Muhammad Habibi — Home">
+      FH<span class="brand-dot">.</span>
+    </a>
+
+    <div class="header-controls">
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          {navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                data-nav-section={
+                  currentPath === "/" && item.sectionId
+                    ? item.sectionId
+                    : undefined
+                }
+                aria-current={
+                  item.matchPrefix && currentPath.startsWith(item.matchPrefix)
+                    ? "page"
+                    : undefined
+                }
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="theme-switch" role="group" aria-label="Color theme">
+        <button type="button" data-set-theme="light" aria-pressed="true">
+          Light
+        </button>
+        <button type="button" data-set-theme="dark" aria-pressed="false">
+          Dark
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        Menu
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="wrap nav-mobile" aria-label="Mobile navigation">
+    <ul>
+      <li>
+        <a href="/" aria-current={currentPath === "/" ? "page" : undefined}>
+          Home
+        </a>
+      </li>
+      {navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            aria-current={
+              item.matchPrefix && currentPath.startsWith(item.matchPrefix)
+                ? "page"
+                : undefined
+            }
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>

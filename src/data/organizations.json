@@ -1,0 +1,70 @@
+[
+  {
+    "id": "eim-laboratory-training-staff",
+    "organization": "Enterprise Infrastructure Management (EIM)",
+    "role": "Laboratory Staff – Training and Public Lectures",
+    "employmentType": "Part-time",
+    "workMode": "Hybrid",
+    "startDate": "2025-07",
+    "endDate": null,
+    "responsibilities": [
+      "Initiated and managed study groups in cybersecurity, cloud computing, and computer networking to improve students' technical competencies."
+    ],
+    "technicalCompetencies": [
+      "Cybersecurity",
+      "Cloud Computing",
+      "Computer Networking"
+    ],
+    "evidenceLinks": [],
+    "publicationStatus": "published"
+  },
+  {
+    "id": "hmsi-genesis-2025-leader",
+    "organization": "Himpunan Mahasiswa Sistem Informasi Telkom University",
+    "role": "Leader Event Planner – GENESIS 2025",
+    "employmentType": "Part-time",
+    "workMode": "Hybrid",
+    "location": "West Bandung Regency, Indonesia",
+    "startDate": "2025-05",
+    "endDate": "2025-11",
+    "responsibilities": [
+      "Coordinated the planning, execution, and evaluation of student development events."
+    ],
+    "technicalCompetencies": ["Event Planning & Evaluation"],
+    "evidenceLinks": [],
+    "publicationStatus": "published"
+  },
+  {
+    "id": "nnm-eo-leader-event-planner",
+    "organization": "Nihon no Matsuri EO",
+    "role": "Leader Event Planner",
+    "employmentType": "Part-time",
+    "workMode": "Hybrid",
+    "location": "Bandung, Indonesia",
+    "startDate": "2024-06",
+    "endDate": "2025-06",
+    "responsibilities": [
+      "Coordinated Japanese cultural event planning, execution, and evaluation.",
+      "Developed event concepts, schedules, and cross-division task assignments.",
+      "Supervised event execution to ensure alignment with the intended concept."
+    ],
+    "technicalCompetencies": [
+      "Program Coordination",
+      "Cross-Division Scheduling"
+    ],
+    "evidenceLinks": [],
+    "publicationStatus": "published"
+  },
+  {
+    "id": "nnm-eo-staff",
+    "organization": "Nihon no Matsuri EO",
+    "role": "Staff",
+    "employmentType": "Part-time",
+    "startDate": "2023-11",
+    "endDate": "2024-06",
+    "responsibilities": [],
+    "technicalCompetencies": [],
+    "evidenceLinks": [],
+    "publicationStatus": "published"
+  }
+]

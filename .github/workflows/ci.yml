@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@1d0ff469b7ec7b3cb9d36a3fcc984b71a4175325 # v4.2.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies cleanly
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Astro & TypeScript checks
+        run: npm run check && npx tsc --noEmit
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify CSP hashes
+        run: npm run verify:csp
+
+      - name: Verify skill integrity
+        run: npm run verify:skills
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E and CSP header tests
+        run: npm run test:e2e

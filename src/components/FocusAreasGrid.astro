@@ -1,0 +1,34 @@
+---
+import type { getPublishedSkills } from "../lib/portfolio";
+
+interface Props {
+  skills: ReturnType<typeof getPublishedSkills>;
+}
+
+const { skills } = Astro.props;
+---
+
+<section
+  id="competencies"
+  class="wrap section"
+  aria-labelledby="comp-title"
+  data-reveal
+>
+  <div class="section-header">
+    <div class="section-header__main">
+      <h2 id="comp-title" class="section-title">
+        Technical Competencies
+      </h2>
+    </div>
+  </div>
+
+  <div class="coord-stream">
+    {skills.map((cat, idx) => (
+      <div class="coord-cell">
+        <span class="mono coord-tag">{String(idx + 1).padStart(2, "0")}</span>
+        <h3>{cat.label.en}</h3>
+        <p>{cat.items.map((item) => item.name).join(" · ")}.</p>
+      </div>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,35 @@
+---
+import ProjectShowcaseList from "../../components/ProjectShowcaseList.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getPublishedProfile, getPublishedProjects } from "../../lib/portfolio";
+
+const profile = getPublishedProfile();
+const projects = await getPublishedProjects();
+---
+
+<BaseLayout
+  title="Projects — Fakhri Muhammad Habibi"
+  description="Featured engineering projects (SIPINTAR and PANJIR) by Fakhri Muhammad Habibi."
+  currentPath="/projects"
+  githubUrl={profile?.publicReferences.github}
+  linkedinUrl={profile?.publicReferences.linkedin}
+>
+  <section class="wrap hero" aria-labelledby="projects-heading">
+    <span class="mono section-kicker">SELECTED WORK</span>
+    <h1 id="projects-heading" class="section-title">
+      Engineering Projects
+    </h1>
+    <p class="hero-intro">
+      Featured engineering work scoped strictly to SIPINTAR and PANJIR,
+      documented with verified screenshots and technical scope.
+    </p>
+  </section>
+
+  <section class="wrap section" aria-label="Project list">
+    <ProjectShowcaseList
+      projects={projects}
+      headingTag="h2"
+      eagerFirst={true}
+    />
+  </section>
+</BaseLayout>

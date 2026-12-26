@@ -1,0 +1,15 @@
+[
+  {
+    "id": "telkom-university-is",
+    "institution": "Telkom University",
+    "degree": "Bachelor's Degree",
+    "fieldOfStudy": "Information Systems",
+    "startDate": "2023",
+    "endDate": null,
+    "highlights": [
+      "GPA: 3.55/4.00",
+      "Relevant coursework: Computer Networks, Operating Systems, Information Systems Security, Enterprise Architecture, IT Project Management"
+    ],
+    "publicationStatus": "published"
+  }
+]

@@ -1,0 +1,21 @@
+---
+interface Props {
+  title: string;
+  meta: string;
+  detail?: string;
+}
+
+const { title, meta, detail } = Astro.props;
+---
+
+<div class="bg-record">
+  {detail ? (
+    <div>
+      <strong>{title}</strong>
+      <p class="bg-meta">{detail}</p>
+    </div>
+  ) : (
+    <strong>{title}</strong>
+  )}
+  <span class="bg-meta">{meta}</span>
+</div>

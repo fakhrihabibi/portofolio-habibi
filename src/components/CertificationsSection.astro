@@ -1,0 +1,85 @@
+---
+import {
+  formatCredentialType,
+  formatSingleDate,
+  getCredentialStatus,
+  type getPublishedCertifications,
+} from "../lib/portfolio";
+
+interface Props {
+  certifications: ReturnType<typeof getPublishedCertifications>;
+}
+
+const { certifications } = Astro.props;
+---
+
+<section
+  id="certifications"
+  class="wrap section"
+  aria-labelledby="cert-title"
+  data-reveal
+>
+  <div class="section-header">
+    <div class="section-header__main">
+      <h2 id="cert-title" class="section-title">
+        Licenses &amp; Certifications
+      </h2>
+      <p class="section-subtitle">
+        Verified professional certifications and enterprise system training
+        records.
+      </p>
+    </div>
+  </div>
+
+  <div class="cert-ledger">
+    {certifications.map((cert) => {
+      const hasExpiry = Boolean(cert.expiryDate);
+      const validity = hasExpiry ? getCredentialStatus(cert.expiryDate) : null;
+      return (
+        <div class="cert-row">
+          <div class="mono cert-date">
+            <span>Issued {formatSingleDate(cert.issueDate)}</span>
+            {cert.expiryDate && (
+              <span class="cert-expiry">
+                Expires {formatSingleDate(cert.expiryDate)}
+              </span>
+            )}
+          </div>
+          <div class="cert-main">
+            <span class="cert-name">
+              {cert.verificationUrl ? (
+                <a
+                  href={cert.verificationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {cert.name}
+                </a>
+              ) : (
+                cert.name
+              )}
+            </span>
+            <span class="cert-type">
+              {formatCredentialType(cert.credentialType)}
+            </span>
+          </div>
+          <div class="cert-issuer">
+            <span>{cert.issuer}</span>
+            {cert.trainingProvider && (
+              <span class="cert-provider">via {cert.trainingProvider}</span>
+            )}
+          </div>
+          <div class="cert-status-col">
+            {validity ? (
+              <span class={`mono cert-status cert-status--${validity.state}`}>
+                {validity.label}
+              </span>
+            ) : (
+              <span class="cert-domain">{cert.competencies.join(" · ")}</span>
+            )}
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</section>

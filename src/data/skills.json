@@ -1,0 +1,122 @@
+[
+  {
+    "id": "network-engineering",
+    "category": "network-engineering",
+    "label": { "en": "Network Engineering" },
+    "items": [
+      { "id": "cisco", "name": "Cisco", "publicationStatus": "published" },
+      {
+        "id": "mikrotik",
+        "name": "MikroTik",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "network-config",
+        "name": "Network Device Configuration",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "network-troubleshooting",
+        "name": "Connectivity Troubleshooting",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "cisco-packet-tracer",
+        "name": "Cisco Packet Tracer",
+        "publicationStatus": "published"
+      }
+    ],
+    "publicationStatus": "published"
+  },
+  {
+    "id": "cybersecurity",
+    "category": "cybersecurity",
+    "label": { "en": "Cybersecurity" },
+    "items": [
+      {
+        "id": "information-security",
+        "name": "Information Security",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "vulnerability-id",
+        "name": "Vulnerability Identification",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "network-security-tools",
+        "name": "Network Security Tools",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "encryption-techniques",
+        "name": "Encryption Techniques",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "os-security-audits",
+        "name": "Basic OS Security Audits",
+        "publicationStatus": "published"
+      }
+    ],
+    "publicationStatus": "published"
+  },
+  {
+    "id": "it-infrastructure",
+    "category": "it-infrastructure",
+    "label": { "en": "IT Infrastructure" },
+    "items": [
+      {
+        "id": "linux-admin",
+        "name": "Linux Administration",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "operating-systems",
+        "name": "Operating Systems",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "server-maintenance",
+        "name": "Server & Network Maintenance",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "ubuntu-nginx",
+        "name": "Ubuntu VPS & Nginx",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "virtualization",
+        "name": "VMware & VirtualBox",
+        "publicationStatus": "published"
+      }
+    ],
+    "publicationStatus": "published"
+  },
+  {
+    "id": "enterprise-systems",
+    "category": "enterprise-systems",
+    "label": { "en": "Enterprise Systems" },
+    "items": [
+      { "id": "sap-gui", "name": "SAP GUI", "publicationStatus": "published" },
+      { "id": "bpmn-2", "name": "BPMN 2.0", "publicationStatus": "published" },
+      {
+        "id": "visual-paradigm",
+        "name": "Visual Paradigm",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "fullstack-web",
+        "name": "Laravel 12 & Next.js (TypeScript)",
+        "publicationStatus": "published"
+      },
+      {
+        "id": "postgresql-postgis",
+        "name": "PostgreSQL / PostGIS",
+        "publicationStatus": "published"
+      }
+    ],
+    "publicationStatus": "published"
+  }
+]

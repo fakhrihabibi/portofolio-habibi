@@ -1,0 +1,127 @@
+---
+import GroupedTimeline from "../components/GroupedTimeline.astro";
+import RecordRow from "../components/RecordRow.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { RESUME_PDF_PATH } from "../lib/assets";
+import {
+  formatCredentialType,
+  formatDateRange,
+  formatSingleDate,
+  getPublishedCertifications,
+  getPublishedEducation,
+  getPublishedExperience,
+  getPublishedOrganizations,
+  getPublishedProfile,
+  getPublishedSkills,
+} from "../lib/portfolio";
+
+const profile = getPublishedProfile();
+const education = getPublishedEducation();
+const experience = getPublishedExperience();
+const organizations = getPublishedOrganizations();
+const skills = getPublishedSkills();
+const certifications = getPublishedCertifications();
+---
+
+<BaseLayout
+  title="About & Credentials — Fakhri Muhammad Habibi"
+  description="Verified education, laboratory & internship experience, organizational roles, skills, and certifications for Fakhri Muhammad Habibi."
+  currentPath="/about"
+  githubUrl={profile?.publicReferences.github}
+  linkedinUrl={profile?.publicReferences.linkedin}
+>
+  <section class="wrap hero" aria-labelledby="about-heading">
+    <span class="mono section-kicker">PROFILE &amp; CREDENTIALS</span>
+    <h1 id="about-heading" class="section-title">
+      About &amp; Credentials
+    </h1>
+    <p class="hero-intro">
+      {profile
+        ? profile.summary.en
+        : "Information Systems student focused on Network Infrastructure, Cybersecurity, and Web Development."}
+    </p>
+    <div class="hero-actions">
+      <a class="btn-primary" href={RESUME_PDF_PATH} download>
+        Download Sanitized Résumé (PDF)
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="exp-heading">
+    <div class="section-header">
+      <div class="section-header__main">
+        <span class="mono section-kicker">PROFESSIONAL EXPERIENCE</span>
+        <h2 id="exp-heading" class="section-title">
+          Professional &amp; Laboratory Experience
+        </h2>
+      </div>
+    </div>
+    <GroupedTimeline records={experience} />
+  </section>
+
+  <section class="wrap section" aria-labelledby="edu-heading">
+    <div class="bg-band">
+      <div class="bg-band__left">
+        <h2 id="edu-heading" class="section-title">
+          Education &amp; Credentials
+        </h2>
+      </div>
+      <div class="bg-band__right">
+        {education.map((edu) => (
+          <RecordRow
+            title={`${edu.degree} in ${edu.fieldOfStudy} — ${edu.institution}`}
+            detail={
+              edu.highlights.length > 0 ? edu.highlights.join(" · ") : undefined
+            }
+            meta={formatDateRange(edu.startDate, edu.endDate)}
+          />
+        ))}
+        {certifications.map((cert) => (
+          <RecordRow
+            title={`${cert.name} — ${cert.issuer}${cert.trainingProvider ? ` (via ${cert.trainingProvider})` : ""}`}
+            detail={formatCredentialType(cert.credentialType)}
+            meta={formatSingleDate(cert.issueDate)}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="org-heading">
+    <div class="section-header">
+      <div class="section-header__main">
+        <span class="mono section-kicker">LEADERSHIP &amp; ORGANIZATIONS</span>
+        <h2 id="org-heading" class="section-title">
+          Organizational &amp; Leadership Experience
+        </h2>
+      </div>
+    </div>
+    <GroupedTimeline records={organizations} />
+  </section>
+
+  <section class="wrap section" aria-labelledby="skills-heading">
+    <div class="bg-band">
+      <div class="bg-band__left">
+        <h2 id="skills-heading" class="section-title">
+          Technical Competencies &amp; Languages
+        </h2>
+      </div>
+      <div class="bg-band__right">
+        {skills.map((cat) => (
+          <RecordRow
+            title={cat.label.en}
+            meta={cat.items.map((i) => i.name).join(" · ")}
+          />
+        ))}
+        {profile?.languages && profile.languages.length > 0 && (
+          <RecordRow
+            title="Languages"
+            meta={profile.languages
+              .map((l) => `${l.name} (${l.proficiency})`)
+              .join(" · ")}
+          />
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

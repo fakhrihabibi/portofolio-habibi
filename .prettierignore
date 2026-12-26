@@ -1,0 +1,11 @@
+.agents/
+.skill-audit-tmp/
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+docs/
+AGENTS.md
+.gitignore
+package-lock.json

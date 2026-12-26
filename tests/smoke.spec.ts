@@ -1,0 +1,360 @@
+import { expect, test } from "@playwright/test";
+import {
+  getCredentialStatus,
+  getCurrentYearMonthJakarta,
+} from "../src/lib/credentials";
+
+const prodRoutes = [
+  "/",
+  "/about",
+  "/projects",
+  "/projects/sipintar",
+  "/projects/panjir",
+];
+
+test("production routes: 60-cell responsive matrix across 5 routes, 6 widths, and 2 themes", async ({
+  browser,
+}) => {
+  const widths = [360, 390, 768, 1024, 1440, 1920];
+  for (const route of prodRoutes) {
+    for (const theme of ["light", "dark"]) {
+      for (const width of widths) {
+        const ctx = await browser.newContext({
+          viewport: { width, height: 900 },
+        });
+        const page = await ctx.newPage();
+        const errors: string[] = [];
+        const externalFontReqs: string[] = [];
+        page.on("pageerror", (e) => errors.push(e.message));
+        page.on("console", (m) => {
+          if (m.type() === "error") errors.push(m.text());
+        });
+        page.on("request", (req) => {
+          if (
+            req.url().includes("fonts.googleapis") ||
+            req.url().includes("fonts.gstatic")
+          ) {
+            externalFontReqs.push(req.url());
+          }
+        });
+
+        const resp = await page.goto(`http://127.0.0.1:4321${route}`, {
+          waitUntil: "load",
+        });
+        expect(resp?.status(), `${route} HTTP status`).toBe(200);
+        if (theme === "dark") {
+          await page.click('[data-set-theme="dark"]');
+        }
+
+        const metrics = await page.evaluate(async () => {
+          await document.fonts.ready;
+          const imgs = Array.from(document.querySelectorAll("img"));
+          return {
+            overflow: document.documentElement.scrollWidth > window.innerWidth,
+            broken: imgs.filter(
+              (i) =>
+                i.loading !== "lazy" && (!i.complete || i.naturalWidth === 0),
+            ).length,
+            hasTitle: document.title.trim().length > 0,
+            hasCanonical: !!document.querySelector('link[rel="canonical"]'),
+            loadedFonts: Array.from(document.fonts)
+              .filter((f) => f.status === "loaded")
+              .map((f) => f.family),
+          };
+        });
+
+        expect(metrics.overflow, `${route} ${theme} ${width}px`).toBe(false);
+        expect(metrics.broken, `${route} ${theme} ${width}px`).toBe(0);
+        expect(metrics.hasTitle).toBe(true);
+        expect(metrics.hasCanonical).toBe(true);
+        expect(externalFontReqs).toEqual([]);
+        expect(metrics.loadedFonts.some((f) => f.includes("Syne"))).toBe(true);
+        expect(
+          metrics.loadedFonts.some((f) => f.includes("Plus Jakarta Sans")),
+        ).toBe(true);
+        expect(errors).toEqual([]);
+        await ctx.close();
+      }
+    }
+  }
+});
+
+test("production resume PDF, visible-by-default projects, mobile menu keyboard Escape, and reduced motion", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const page = await ctx.newPage();
+  const pdfResp = await page.request.get(
+    "http://127.0.0.1:4321/resume/Fakhri_Muhammad_Habibi_Resume.pdf",
+  );
+  expect(pdfResp.status()).toBe(200);
+
+  await page.goto("http://127.0.0.1:4321/", { waitUntil: "load" });
+  await expect(page.locator(".showcase-item")).toHaveCount(2);
+  await expect(
+    page.locator('.showcase-item a[href="/projects/sipintar"]'),
+  ).toBeVisible();
+  await expect(
+    page.locator('.showcase-item a[href="/projects/panjir"]'),
+  ).toBeVisible();
+
+  const menuBtn = page.locator("#menu-toggle");
+  await menuBtn.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#mobile-nav")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#mobile-nav")).toBeHidden();
+
+  const transition = await page.evaluate(
+    () => getComputedStyle(document.body).transitionDuration,
+  );
+  expect(transition).toBe("1e-05s");
+  await ctx.close();
+});
+
+test("production no-JS keeps mobile nav, experience, and both projects visible", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+    javaScriptEnabled: false,
+  });
+  const page = await ctx.newPage();
+  await page.goto("http://127.0.0.1:4321/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#mobile-nav a").first()).toBeVisible();
+  await expect(page.locator(".exp-row").first()).toBeVisible();
+  await expect(page.locator(".showcase-item")).toHaveCount(2);
+  await expect(page.locator(".showcase-item").nth(1)).toBeVisible();
+  await ctx.close();
+});
+
+test("production theme persistence, case-study cross-nav, and zero obsolete placeholders", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  });
+  const page = await ctx.newPage();
+  await page.goto("http://127.0.0.1:4321/", { waitUntil: "load" });
+  await page.click('[data-set-theme="dark"]');
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  await page.goto("http://127.0.0.1:4321/projects/sipintar", {
+    waitUntil: "load",
+  });
+  await expect(page.locator(".story-rail .rail-link")).toHaveCount(3);
+  await expect(page.locator('img[src*="placeholders"]')).toHaveCount(0);
+  await page.click('.case-next a[href="/projects/panjir"]');
+  await expect(page).toHaveURL(/\/projects\/panjir\/?$/);
+  await expect(page.locator('img[src*="placeholders"]')).toHaveCount(0);
+  await ctx.close();
+});
+
+test("production LinkedIn experience/organization separation, org grouping, and certification rules", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+  });
+  const page = await ctx.newPage();
+  await page.goto("http://127.0.0.1:4321/", { waitUntil: "load" });
+
+  // 1. Professional vs Organizational separation
+  const expText = await page.locator("#experience").innerText();
+  const orgText = await page.locator("#organizations").innerText();
+  expect(expText).toContain("Operating Systems Laboratory Assistant");
+  expect(expText).toContain("INTERPOL");
+  expect(expText).toContain("Information Systems Security Laboratory (SISJAR)");
+  expect(expText).toContain("Diskominfo Kota Depok");
+  expect(expText).not.toContain("GENESIS 2025");
+
+  expect(orgText).toContain("Laboratory Staff – Training and Public Lectures");
+  expect(orgText).toContain("Leader Event Planner – GENESIS 2025");
+  expect(orgText).toContain("Nihon no Matsuri EO");
+  expect(orgText).not.toContain("INTERPOL");
+
+  // 2. Nihon no Matsuri EO grouped once with 2 distinct roles
+  await expect(
+    page.locator("#organizations .exp-group__org", {
+      hasText: "Nihon no Matsuri EO",
+    }),
+  ).toHaveCount(1);
+  await expect(page.locator("#organizations .exp-group__role")).toHaveCount(2);
+
+  // 3. Certifications: Coursera & unverified drafts excluded; SAP classified as Training Certificate
+  const certText = await page.locator("#certifications").innerText();
+  expect(certText.toLowerCase()).not.toContain("coursera");
+  expect(certText).not.toContain("Linux Essentials Certification");
+  expect(certText).not.toContain("Java Foundations Certified Junior Associate");
+  expect(certText).not.toContain("Belajar Dasar-Dasar DevOps");
+  expect(certText).toContain("Training Certificate");
+  expect(certText).toContain("Professional Certification");
+  expect(certText).not.toContain("No Expiry Recorded");
+
+  await ctx.close();
+});
+
+test("Phase 08D.1: active nav & chapter rail reset at top, and mobile primary touch targets >= 44px", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+  });
+  const page = await ctx.newPage();
+  await page.goto("http://127.0.0.1:4321/", { waitUntil: "load" });
+  await expect(
+    page.locator('[data-nav-section="certifications"]'),
+  ).not.toHaveAttribute("data-nav-active", "true");
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(
+    page.locator('[data-nav-section="certifications"]'),
+  ).toHaveAttribute("data-nav-active", "true");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(
+    page.locator('[data-nav-section="certifications"]'),
+  ).toHaveAttribute("data-nav-active", "false");
+
+  await page.goto("http://127.0.0.1:4321/projects/sipintar", {
+    waitUntil: "load",
+  });
+  await expect(page.locator('.rail-link[href="#overview"]')).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator('.rail-link[href="#narrative"]')).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.locator('.rail-link[href="#overview"]')).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await ctx.close();
+
+  const mCtx = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+  });
+  const mPage = await mCtx.newPage();
+  await mPage.goto("http://127.0.0.1:4321/", { waitUntil: "load" });
+  const under44 = await mPage.evaluate(() =>
+    Array.from(
+      document.querySelectorAll(
+        "header a, header button, .hero-actions a, .cta-row a",
+      ),
+    )
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.height < 44;
+      })
+      .map((el) => (el.textContent || "").trim()),
+  );
+  expect(under44).toEqual([]);
+  await mCtx.close();
+});
+
+test("Phase 10: 320px reflow, 200% text resize, heading hierarchy, favicon, and hero fetchpriority", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 320, height: 640 },
+  });
+  const page = await ctx.newPage();
+  await page.goto("http://127.0.0.1:4321/", { waitUntil: "load" });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    ),
+  ).toBe(false);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "32px";
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    ),
+  ).toBe(false);
+  await expect(
+    page.locator('link[rel="icon"][href="/favicon.svg"]'),
+  ).toHaveCount(1);
+  await expect(page.locator(".portrait-figure img")).toHaveAttribute(
+    "fetchpriority",
+    "high",
+  );
+
+  for (const r of [
+    "/",
+    "/about",
+    "/projects",
+    "/projects/sipintar",
+    "/projects/panjir",
+  ]) {
+    await page.goto(`http://127.0.0.1:4321${r}`, { waitUntil: "load" });
+    const skip = await page.evaluate(() => {
+      const hs = Array.from(document.querySelectorAll("h1,h2,h3,h4")).map((h) =>
+        Number(h.tagName[1]),
+      );
+      for (let i = 1; i < hs.length; i++) {
+        if (hs[i] - hs[i - 1] > 1) return true;
+      }
+      return false;
+    });
+    expect(skip, `${r} heading hierarchy`).toBe(false);
+  }
+  await ctx.close();
+});
+
+test("Phase 11B: theme storage migration (proto-theme -> portfolio-theme) and credential status rules", async ({
+  browser,
+}) => {
+  // 1. Credential status boundary & timezone format checks (P2-03)
+  expect(getCurrentYearMonthJakarta(new Date("2026-12-31T20:00:00Z"))).toBe(
+    "2027-01",
+  );
+  expect(getCredentialStatus("2030-10", "2026-12")).toEqual({
+    label: "Active",
+    state: "active",
+  });
+  expect(getCredentialStatus("2026-04", "2026-12")).toEqual({
+    label: "Expired",
+    state: "expired",
+  });
+  expect(getCredentialStatus("2026-12", "2026-12")).toEqual({
+    label: "Active",
+    state: "active",
+  });
+  expect(getCredentialStatus("2025", "2026-01")).toEqual({
+    label: "Expired",
+    state: "expired",
+  });
+  expect(getCredentialStatus(null, "2026-12")).toEqual({
+    label: "No Expiry Recorded",
+    state: "recorded",
+  });
+
+  // 2. Legacy proto-theme fallback and portfolio-theme persistence (P2-02)
+  const ctx = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+  });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("portfolio-theme")) {
+      localStorage.setItem("proto-theme", "dark");
+    }
+  });
+  await page.goto("http://127.0.0.1:4321/", { waitUntil: "load" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.click('[data-set-theme="light"]');
+  expect(
+    await page.evaluate(() => localStorage.getItem("portfolio-theme")),
+  ).toBe("light");
+  await page.reload({ waitUntil: "load" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await ctx.close();
+});

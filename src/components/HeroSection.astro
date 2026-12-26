@@ -1,0 +1,70 @@
+---
+import { Image } from "astro:assets";
+import { PORTRAIT_ASSET, RESUME_PDF_PATH } from "../lib/assets";
+import type { ProfileData } from "../schemas/portfolio";
+
+interface Props {
+  profile: ProfileData | null;
+}
+
+const { profile } = Astro.props;
+---
+
+<section class="wrap hero" aria-labelledby="hero-name">
+  <div class="hero-grid">
+    <div class="hero-content reveal-entrance">
+      <p class="mono hero-focus">
+        Network Infrastructure, Cybersecurity &amp; Web Development
+      </p>
+      <h1 id="hero-name" class="hero-name">
+        Fakhri Muhammad
+        <span class="hero-name__accent">Habibi</span>
+      </h1>
+      <p class="hero-intro">
+        {profile
+          ? profile.summary.en
+          : "Information Systems student at Telkom University focused on network infrastructure, Linux administration, information security, and full-stack web engineering."}
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn-primary" href={RESUME_PDF_PATH} download>
+          Download Résumé (PDF)
+        </a>
+        <div class="hero-links">
+          {profile?.publicReferences.linkedin && (
+            <a
+              href={profile.publicReferences.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
+            </a>
+          )}
+          {profile?.publicReferences.github && (
+            <a
+              href={profile.publicReferences.github}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-media">
+      <figure class="portrait-figure">
+        <Image
+          src={PORTRAIT_ASSET.img}
+          alt={PORTRAIT_ASSET.alt}
+          widths={[360, 500]}
+          sizes="(max-width: 767px) 260px, 300px"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <figcaption>Telkom University · Information Systems</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>

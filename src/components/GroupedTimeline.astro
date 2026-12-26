@@ -1,0 +1,123 @@
+---
+import { formatDateRange, groupByOrganization } from "../lib/portfolio";
+
+export interface TimelineEntry {
+  id: string;
+  organization: string;
+  role: string;
+  employmentType?: string;
+  workMode?: string;
+  location?: string;
+  startDate: string;
+  endDate?: string | null;
+  responsibilities: string[];
+  technicalCompetencies: string[];
+}
+
+interface Props {
+  records: TimelineEntry[];
+  compact?: boolean;
+}
+
+const { records, compact = false } = Astro.props;
+const groups = groupByOrganization(records);
+
+function formatMetaLine(pos: TimelineEntry): string | null {
+  const parts = [pos.location, pos.workMode, pos.employmentType].filter(
+    Boolean,
+  );
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+---
+
+<div class="exp-list">
+  {groups.map((group) => {
+    const isMultiRole = group.positions.length > 1;
+    if (!isMultiRole) {
+      const item = group.positions[0];
+      const metaLine = formatMetaLine(item);
+      const visibleBullets = compact
+        ? item.responsibilities.slice(0, 1)
+        : item.responsibilities;
+      return (
+        <article class="exp-row">
+          <div class="exp-row__date">
+            <span class="mono">
+              {formatDateRange(item.startDate, item.endDate)}
+            </span>
+            {metaLine && <span class="exp-row__submeta">{metaLine}</span>}
+          </div>
+          <div class="exp-row__body">
+            <h3 class="exp-row__role">
+              {item.role}{" "}
+              <span class="exp-row__org">— {item.organization}</span>
+            </h3>
+            {visibleBullets.length > 0 && (
+              <ul class="exp-row__desc">
+                {visibleBullets.map((line) => (
+                  <li>{line}</li>
+                ))}
+              </ul>
+            )}
+            {item.technicalCompetencies.length > 0 && (
+              <p class="mono exp-row__tech">
+                {item.technicalCompetencies.join(" · ")}
+              </p>
+            )}
+          </div>
+        </article>
+      );
+    }
+
+    const earliest = group.positions[group.positions.length - 1];
+    const latest = group.positions[0];
+    return (
+      <article class="exp-row exp-row--grouped">
+        <div class="exp-row__date">
+          <span class="mono">
+            {formatDateRange(earliest.startDate, latest.endDate)}
+          </span>
+          {group.location && (
+            <span class="exp-row__submeta">{group.location}</span>
+          )}
+        </div>
+        <div class="exp-row__body">
+          <h3 class="exp-group__org">{group.organization}</h3>
+          <div class="exp-group__positions">
+            {group.positions.map((pos) => {
+              const posMeta = [pos.workMode, pos.employmentType]
+                .filter(Boolean)
+                .join(" · ");
+              const visibleBullets = compact
+                ? pos.responsibilities.slice(0, 1)
+                : pos.responsibilities;
+              return (
+                <div class="exp-group__pos">
+                  <div class="exp-group__pos-head">
+                    <h4 class="exp-group__role">{pos.role}</h4>
+                    <span class="mono exp-group__period">
+                      {formatDateRange(pos.startDate, pos.endDate)}
+                      {posMeta ? ` · ${posMeta}` : ""}
+                    </span>
+                  </div>
+                  {visibleBullets.length > 0 && (
+                    <ul class="exp-row__desc">
+                      {visibleBullets.map((line) => (
+                        <li>{line}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {!compact && pos.technicalCompetencies.length > 0 && (
+                    <p class="mono exp-row__tech">
+                      {pos.technicalCompetencies.join(" · ")}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </article>
+    );
+  })}
+</div>

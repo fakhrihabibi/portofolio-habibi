@@ -1,0 +1,142 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { PROJECT_MEDIA } from "../../lib/assets";
+import { getPublishedProfile, getPublishedProjects } from "../../lib/portfolio";
+
+export async function getStaticPaths() {
+  const projects = await getPublishedProjects();
+  return projects.map((project) => ({
+    params: { slug: project.data.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const profile = getPublishedProfile();
+const media = PROJECT_MEDIA[project.data.slug];
+
+const allProjects = await getPublishedProjects();
+const nextProject =
+  allProjects.find((item) => item.data.slug !== project.data.slug) ?? null;
+---
+
+<BaseLayout
+  title={`${project.data.title} — Case Study | Fakhri Muhammad Habibi`}
+  description={project.data.summary}
+  currentPath={`/projects/${project.data.slug}`}
+  githubUrl={profile?.publicReferences.github}
+  linkedinUrl={profile?.publicReferences.linkedin}
+>
+  <section class="wrap hero" aria-labelledby="case-title">
+    <p class="mono section-subtitle">
+      {project.data.projectType} · {project.data.projectStatus}
+    </p>
+    <h1 id="case-title" class="section-title">
+      {project.data.title}
+    </h1>
+    <p class="hero-intro">{project.data.summary}</p>
+  </section>
+
+  <section class="wrap section" aria-label="Case study details">
+    <div class="story-shell">
+      <nav class="story-rail" aria-label="Case study sections">
+        <a class="rail-link" href="#overview" aria-current="true">
+          Overview
+        </a>
+        <a class="rail-link" href="#screens" aria-current="false">
+          Interfaces
+        </a>
+        <a class="rail-link" href="#narrative" aria-current="false">
+          Engineering Notes
+        </a>
+      </nav>
+
+      <div>
+        <article id="overview" class="story-chapter" data-chapter="overview">
+          <figure class="media-frame media-frame--screen">
+            <Image
+              src={media.cover.img}
+              alt={media.cover.alt}
+              widths={[640, 960, 1280]}
+              sizes="(max-width: 1023px) 92vw, 70vw"
+              loading="eager"
+              fetchpriority="high"
+            />
+            <figcaption>{media.cover.caption}</figcaption>
+          </figure>
+          <ul class="spec-list">
+            <li>
+              <span>Project Type</span>
+              <span>{project.data.projectType}</span>
+            </li>
+            <li>
+              <span>Personal Role</span>
+              <span>{project.data.personalRole}</span>
+            </li>
+            <li>
+              <span>Status</span>
+              <span>{project.data.projectStatus}</span>
+            </li>
+            <li>
+              <span>Stack</span>
+              <span>{project.data.techStack.join(", ")}</span>
+            </li>
+            {project.data.links?.demo && (
+              <li>
+                <span>Live URL</span>
+                <a
+                  class="cta-link"
+                  href={project.data.links.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View Live Project
+                </a>
+              </li>
+            )}
+          </ul>
+        </article>
+
+        <article id="screens" class="story-chapter" data-chapter="screens">
+          <h2 class="section-title">Application Interfaces</h2>
+          <div class="chapter-grid">
+            {media.gallery.map((item) => (
+              <figure class="media-frame media-frame--screen">
+                <Image
+                  src={item.img}
+                  alt={item.alt}
+                  widths={[480, 768, 1280]}
+                  sizes="(max-width: 767px) 92vw, 35vw"
+                  loading="eager"
+                />
+                <figcaption>{item.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </article>
+
+        <article
+          id="narrative"
+          class="story-chapter prose-case"
+          data-chapter="narrative"
+        >
+          <Content />
+        </article>
+
+        <div class="case-next">
+          <a class="cta-link" href="/projects">
+            All Selected Projects
+          </a>
+          {nextProject && (
+            <a class="cta-link" href={`/projects/${nextProject.data.slug}`}>
+              Next Case Study: {nextProject.data.title}
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

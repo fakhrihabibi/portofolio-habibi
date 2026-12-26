@@ -1,0 +1,32 @@
+{
+  "id": "fakhri-muhammad-habibi",
+  "fullName": "Fakhri Muhammad Habibi",
+  "headline": {
+    "en": "Information Systems Student — Network Infrastructure, Cybersecurity & Web Development"
+  },
+  "summary": {
+    "en": "Information Systems student at Telkom University with experience in network configuration, troubleshooting, server maintenance, Linux administration, information security lab instruction, and full-stack web development."
+  },
+  "focusAreas": [
+    "Network Engineering",
+    "Cybersecurity",
+    "IT Infrastructure",
+    "Enterprise Systems"
+  ],
+  "publicReferences": {
+    "github": "https://github.com/fakhrihabibi",
+    "linkedin": "https://www.linkedin.com/in/fakhri-muhammad-habibi/"
+  },
+  "languages": [
+    {
+      "name": "Indonesian",
+      "proficiency": "Native"
+    },
+    {
+      "name": "English",
+      "proficiency": "Reading and writing"
+    }
+  ],
+  "publicationStatus": "published",
+  "notes": "Verified against owner CV; personal phone number and private email excluded."
+}

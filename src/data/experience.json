@@ -1,0 +1,93 @@
+[
+  {
+    "id": "eim-os-lab-assistant",
+    "role": "Operating Systems Laboratory Assistant",
+    "organization": "Enterprise Infrastructure Management (EIM)",
+    "category": "laboratory",
+    "employmentType": "Part-time",
+    "workMode": "On-site",
+    "location": "Bandung, Indonesia",
+    "startDate": "2026-09",
+    "endDate": null,
+    "responsibilities": [],
+    "technicalCompetencies": ["Operating Systems", "Linux Administration"],
+    "evidenceLinks": [],
+    "publicationStatus": "published"
+  },
+  {
+    "id": "interpol-divhubinter-intern",
+    "role": "Intern",
+    "organization": "INTERPOL",
+    "category": "internship",
+    "employmentType": "Internship",
+    "workMode": "On-site",
+    "location": "Jakarta, Indonesia",
+    "startDate": "2026-07",
+    "endDate": "2026-09",
+    "responsibilities": [
+      "Internship at the International Relations Division of the Indonesian National Police (Divhubinter Polri)."
+    ],
+    "technicalCompetencies": [],
+    "evidenceLinks": [],
+    "publicationStatus": "published"
+  },
+  {
+    "id": "sisjar-security-lab-assistant",
+    "role": "Information Systems Security Laboratory Assistant",
+    "organization": "Information Systems Security Laboratory (SISJAR)",
+    "category": "laboratory",
+    "startDate": "2026-02",
+    "endDate": "2026-06",
+    "responsibilities": [
+      "Guide 30+ students per semester in vulnerability identification, information security concepts, and threat mitigation.",
+      "Demonstrate network security tools and encryption techniques; assess basic operating system security audits."
+    ],
+    "technicalCompetencies": [
+      "Vulnerability Identification",
+      "Network Security Tools",
+      "Encryption Techniques",
+      "Basic OS Security Audits"
+    ],
+    "evidenceLinks": [],
+    "publicationStatus": "published"
+  },
+  {
+    "id": "sisjar-os-lab-assistant-2025",
+    "role": "Laboratory Assistant",
+    "organization": "Operating Systems Lab",
+    "category": "laboratory",
+    "startDate": "2025-08",
+    "endDate": "2025-12",
+    "responsibilities": [
+      "Led practical sessions for 30+ students per semester on Linux, operating systems, and network administration.",
+      "Supported lab module development, assessed assignments and exams, and maintained lab equipment readiness."
+    ],
+    "technicalCompetencies": [
+      "Linux Administration",
+      "Operating Systems",
+      "Network Administration"
+    ],
+    "evidenceLinks": [],
+    "publicationStatus": "published"
+  },
+  {
+    "id": "diskominfo-depok-intern",
+    "role": "Junior Network Engineer Intern",
+    "organization": "Diskominfo Kota Depok",
+    "category": "internship",
+    "employmentType": "Internship",
+    "startDate": "2023-05",
+    "endDate": "2023-12",
+    "responsibilities": [
+      "Assisted with network device configuration, repair, installation, and on-site connectivity troubleshooting in government buildings.",
+      "Performed routine maintenance on network equipment and servers to reduce downtime risk."
+    ],
+    "technicalCompetencies": [
+      "Network Device Configuration",
+      "Connectivity Troubleshooting",
+      "Server & Network Maintenance"
+    ],
+    "evidenceLinks": [],
+    "publicationStatus": "published"
+  }
+]

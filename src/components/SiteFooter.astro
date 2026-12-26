@@ -1,0 +1,33 @@
+---
+import { RESUME_PDF_PATH } from "../lib/assets";
+
+interface Props {
+  githubUrl?: string;
+  linkedinUrl?: string;
+}
+
+const { githubUrl, linkedinUrl } = Astro.props;
+---
+
+<footer class="wrap site-footer">
+  <div class="footer-inner">
+    <span>
+      <strong class="font-display">FH.</strong> · Fakhri Muhammad Habibi
+    </span>
+    <div class="hero-links">
+      {linkedinUrl && (
+        <a href={linkedinUrl} target="_blank" rel="noopener noreferrer">
+          LinkedIn
+        </a>
+      )}
+      {githubUrl && (
+        <a href={githubUrl} target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+      )}
+      <a href={RESUME_PDF_PATH} download>
+        Résumé (PDF)
+      </a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,173 @@
+---
+import CertificationsSection from "../components/CertificationsSection.astro";
+import FocusAreasGrid from "../components/FocusAreasGrid.astro";
+import GroupedTimeline from "../components/GroupedTimeline.astro";
+import HeroSection from "../components/HeroSection.astro";
+import ProjectShowcaseList from "../components/ProjectShowcaseList.astro";
+import RecordRow from "../components/RecordRow.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { RESUME_PDF_PATH } from "../lib/assets";
+import {
+  formatDateRange,
+  getPublishedCertifications,
+  getPublishedEducation,
+  getPublishedExperience,
+  getPublishedOrganizations,
+  getPublishedProfile,
+  getPublishedProjects,
+  getPublishedSkills,
+} from "../lib/portfolio";
+
+const profile = getPublishedProfile();
+const projects = await getPublishedProjects();
+const education = getPublishedEducation();
+const experience = getPublishedExperience();
+const organizations = getPublishedOrganizations();
+const skills = getPublishedSkills();
+const certifications = getPublishedCertifications();
+---
+
+<BaseLayout
+  title="Fakhri Muhammad Habibi — Information Systems & Engineering Portfolio"
+  description="Engineering portfolio of Fakhri Muhammad Habibi covering Network Infrastructure, Cybersecurity, and Web Development."
+  currentPath="/"
+  githubUrl={profile?.publicReferences.github}
+  linkedinUrl={profile?.publicReferences.linkedin}
+>
+  <HeroSection profile={profile} />
+
+  <section
+    id="experience"
+    class="wrap section"
+    aria-labelledby="exp-title"
+    data-reveal
+  >
+    <div class="section-header">
+      <div class="section-header__main">
+        <h2 id="exp-title" class="section-title">
+          Professional Experience
+        </h2>
+      </div>
+      <div class="section-header__aside">
+        <a class="cta-link" href="/about">
+          Full Experience &amp; Details
+        </a>
+      </div>
+    </div>
+
+    <GroupedTimeline records={experience} compact={true} />
+  </section>
+
+  <section
+    id="work"
+    class="wrap section"
+    aria-labelledby="work-title"
+    data-reveal
+  >
+    <div class="section-header">
+      <div class="section-header__main">
+        <h2 id="work-title" class="section-title">
+          Selected Projects
+        </h2>
+      </div>
+      <div class="section-header__aside">
+        <a class="cta-link" href="/projects">
+          All Projects
+        </a>
+      </div>
+    </div>
+
+    <ProjectShowcaseList projects={projects} />
+  </section>
+
+  <CertificationsSection certifications={certifications} />
+
+  <FocusAreasGrid skills={skills} />
+
+  <section
+    id="education"
+    class="wrap section"
+    aria-labelledby="edu-title"
+    data-reveal
+  >
+    <div class="bg-band">
+      <div class="bg-band__left">
+        <h2 id="edu-title" class="section-title">
+          Education
+        </h2>
+      </div>
+      <div class="bg-band__right">
+        {education.map((edu) => (
+          <RecordRow
+            title={`${edu.degree} in ${edu.fieldOfStudy} — ${edu.institution}`}
+            detail={edu.highlights[0]}
+            meta={formatDateRange(edu.startDate, edu.endDate)}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section
+    id="organizations"
+    class="wrap section"
+    aria-labelledby="org-title"
+    data-reveal
+  >
+    <div class="section-header">
+      <div class="section-header__main">
+        <h2 id="org-title" class="section-title">
+          Organizational &amp; Leadership Experience
+        </h2>
+      </div>
+    </div>
+
+    <GroupedTimeline records={organizations} compact={true} />
+  </section>
+
+  <section
+    id="contact"
+    class="wrap contact-band"
+    aria-labelledby="contact-title"
+    data-reveal
+  >
+    <div class="contact-grid">
+      <div class="contact-grid__copy">
+        <h2 id="contact-title" class="section-title">
+          Open to Network, Security &amp; Software Engineering Opportunities
+        </h2>
+        <p class="section-subtitle">
+          Reach out via LinkedIn, review public work on GitHub, or download the
+          sanitized résumé PDF.
+        </p>
+      </div>
+      <div class="contact-grid__links">
+        <div class="cta-row">
+          <a class="btn-primary" href={RESUME_PDF_PATH} download>
+            Download Résumé (PDF)
+          </a>
+          {profile?.publicReferences.linkedin && (
+            <a
+              class="cta-link"
+              href={profile.publicReferences.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
+            </a>
+          )}
+          {profile?.publicReferences.github && (
+            <a
+              class="cta-link"
+              href={profile.publicReferences.github}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
