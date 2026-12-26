@@ -1,6 +1,6 @@
 # Project State — portofolio-habibi
 
-- **Current Phase:** Phase 12D.3–12D.5 — Final Production SEO Configuration (**Completed — Ready for Owner Commit, Push & Live Verification**)
+- **Current Phase:** Phase 12D.6 — Node.js Runtime Alignment (**Completed — Ready for Owner Commit & Push**)
 - **Completed Phases:**
   - Phase 01–08D.1 — Foundation, Content Architecture, Modern Engineering Editorial Redesign, LinkedIn Sync, & UI/UX Remediation (**`85 / 100`**, Design Freeze active)
   - Phase 09–09.4 — Security Hardening, Audit & Final Acceptance (**Local Security: `READY`**, `0` npm audit vulnerabilities, `7/7` skill hashes, `vercel.json` CSP verified)
@@ -20,6 +20,10 @@
     - Updated `src/layouts/BaseLayout.astro` with `<meta property="og:url" content={canonicalUrl} />` and preview-only `<meta name="robots" content="noindex, nofollow" />` (`process.env.VERCEL_ENV === "preview"`, complementing Vercel's native `X-Robots-Tag: noindex` on preview URLs).
     - Implemented native static `src/pages/sitemap.xml.ts` using `getPublishedProjects()` (exact 5 published URLs, XML-escaped, zero new dependencies) and updated `public/robots.txt` with `Sitemap: https://portofolio-habibi23.vercel.app/sitemap.xml`.
     - Added SEO regression test in `tests/smoke.spec.ts` (`10/10` E2E tests) and re-ran local Lighthouse SEO verification across all 5 routes × mobile/desktop.
+  - Phase 12D.6 — Node.js Runtime Alignment:
+    - **Verified Vercel Root Cause (commit `42d7d79`):** `engines.node: ">=22.23.4"` caused Vercel to select Node.js `26.x` instead of Project Settings `22.x`.
+    - **Remediation:** Updated `engines.node` in `package.json` and root `packages[""].engines.node` in `package-lock.json` to `">=22.23.4 <23"` without changing dependency versions. Compatible with `astro@7.5.3` (`>=22.23.4`) and CI `node-version: "22"`.
+    - **Local Runtime Note:** Only Node.js `v24.15.0` is installed locally; all local quality gates passed on `v24.15.0`, while Node.js `22.x` execution is verified via CI/Vercel after push.
 - **Exact Next Action:**
   1. Owner executes manual `git add`, `git commit`, and `git push -u origin main` to `git@github.com:fakhrihabibi/portofolio-habibi.git`.
   2. Owner verifies remote GitHub Actions CI run and the live Vercel deployment built from `fakhrihabibi/portofolio-habibi` at `https://portofolio-habibi23.vercel.app`.
